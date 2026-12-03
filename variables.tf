@@ -58,6 +58,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.logic_app_integration_account_batch_configurations : (
+        (length(v.name) >= 0 && length(v.name) <= 20) && (can(regex("^[A-Za-z0-9]+$", v.name)))
+      )
+    ])
+    error_message = "all of: must be between 0 and 20 characters; contains only letters and numbers"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_account_batch_configurations : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -82,6 +90,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.logic_app_integration_account_batch_configurations : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_account_batch_configurations : (
+        can(regex("^[\\w-().]{1,80}$", v.integration_account_name))
+      )
+    ])
+    error_message = "Integration name can contain only letters, numbers, '_','-', '(', ')' or '.'"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_account_batch_configurations : (
+        (length(v.batch_group_name) >= 0 && length(v.batch_group_name) <= 80) && (can(regex("^[A-Za-z0-9-_().]+$", v.batch_group_name)))
+      )
+    ])
+    error_message = "all of: must be between 0 and 80 characters; contains only letters, numbers, underlines, dots, parentheses and hyphens"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_account_batch_configurations : (
         v.release_criteria.batch_size == null || (v.release_criteria.batch_size >= 1 && v.release_criteria.batch_size <= 83886080)
       )
     ])
@@ -94,6 +126,14 @@ EOT
       )
     ])
     error_message = "must be between 1 and 8000"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_account_batch_configurations : (
+        v.release_criteria.recurrence == null || (contains(["Day", "Hour", "Minute", "Month", "NotSpecified", "Second", "Week", "Year"], v.release_criteria.recurrence.frequency))
+      )
+    ])
+    error_message = "must be one of: Day, Hour, Minute, Month, NotSpecified, Second, Week, Year"
   }
   validation {
     condition = alltrue([
@@ -122,11 +162,43 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.logic_app_integration_account_batch_configurations : (
+        v.release_criteria.recurrence == null || (v.release_criteria.recurrence.schedule == null || (v.release_criteria.recurrence.schedule.month_days == null || (alltrue([for x in v.release_criteria.recurrence.schedule.month_days : (x >= -31 && x <= 31)]))))
+      )
+    ])
+    error_message = "all of: must be between -31 and 31 (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_account_batch_configurations : (
+        v.release_criteria.recurrence == null || (v.release_criteria.recurrence.schedule == null || (v.release_criteria.recurrence.schedule.monthly == null || alltrue([for item in v.release_criteria.recurrence.schedule.monthly : (contains(["Friday", "Monday", "Saturday", "Sunday", "Thursday", "Tuesday", "Wednesday"], item.weekday))])))
+      )
+    ])
+    error_message = "must be one of: Friday, Monday, Saturday, Sunday, Thursday, Tuesday, Wednesday"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_account_batch_configurations : (
+        v.release_criteria.recurrence == null || (v.release_criteria.recurrence.schedule == null || (v.release_criteria.recurrence.schedule.monthly == null || alltrue([for item in v.release_criteria.recurrence.schedule.monthly : ((item.week >= -5 && item.week <= 5))])))
+      )
+    ])
+    error_message = "all of: must be between -5 and 5 (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_account_batch_configurations : (
+        v.release_criteria.recurrence == null || (v.release_criteria.recurrence.schedule == null || (v.release_criteria.recurrence.schedule.week_days == null || (alltrue([for x in v.release_criteria.recurrence.schedule.week_days : contains(["Friday", "Monday", "Saturday", "Sunday", "Thursday", "Tuesday", "Wednesday"], x)]))))
+      )
+    ])
+    error_message = "must be one of: Friday, Monday, Saturday, Sunday, Thursday, Tuesday, Wednesday"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.logic_app_integration_account_batch_configurations : (
         v.metadata == null || (alltrue([for x in v.metadata : length(x) > 0]))
       )
     ])
     error_message = "must not be empty"
   }
-  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
