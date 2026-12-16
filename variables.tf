@@ -144,7 +144,7 @@ EOT
         v.release_criteria.recurrence == null || (contains(["Day", "Hour", "Minute", "Month", "NotSpecified", "Second", "Week", "Year"], v.release_criteria.recurrence.frequency))
       )
     ])
-    error_message = "must be one of: Day, Hour, Minute, Month, NotSpecified, Second, Week, Year"
+    error_message = "must be one of: \"Day\", \"Hour\", \"Minute\", \"Month\", \"NotSpecified\", \"Second\", \"Week\", \"Year\""
   }
   validation {
     condition = alltrue([
@@ -184,7 +184,7 @@ EOT
         v.release_criteria.recurrence == null || (v.release_criteria.recurrence.schedule == null || (v.release_criteria.recurrence.schedule.monthly == null || alltrue([for item in v.release_criteria.recurrence.schedule.monthly : (contains(["Friday", "Monday", "Saturday", "Sunday", "Thursday", "Tuesday", "Wednesday"], item.weekday))])))
       )
     ])
-    error_message = "must be one of: Friday, Monday, Saturday, Sunday, Thursday, Tuesday, Wednesday"
+    error_message = "must be one of: \"Friday\", \"Monday\", \"Saturday\", \"Sunday\", \"Thursday\", \"Tuesday\", \"Wednesday\""
   }
   validation {
     condition = alltrue([
@@ -200,7 +200,7 @@ EOT
         v.release_criteria.recurrence == null || (v.release_criteria.recurrence.schedule == null || (v.release_criteria.recurrence.schedule.week_days == null || (alltrue([for x in v.release_criteria.recurrence.schedule.week_days : contains(["Friday", "Monday", "Saturday", "Sunday", "Thursday", "Tuesday", "Wednesday"], x)]))))
       )
     ])
-    error_message = "must be one of: Friday, Monday, Saturday, Sunday, Thursday, Tuesday, Wednesday"
+    error_message = "must be one of: \"Friday\", \"Monday\", \"Saturday\", \"Sunday\", \"Thursday\", \"Tuesday\", \"Wednesday\""
   }
   validation {
     condition = alltrue([
